@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>لعبة 20 سؤال أرثوذكسية</title>
+
+<style>
+body{
+    font-family: Arial;
+    background-image: url("https://images.unsplash.com/photo-1509042239860-f550ce710b93");
+    background-size: cover;
+    background-position: center;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    direction:rtl;
+    margin:0;
+}
+
+.card{
+    background:rgba(255,255,255,0.9);
+    width:400px;
+    padding:20px;
+    border-radius:15px;
+    text-align:center;
+}
+
+h3{color:#1e3c72;}
+
+button{
+    width:100%;
+    padding:10px;
+    margin:5px 0;
+    border:none;
+    border-radius:8px;
+    background:#2a5298;
+    color:white;
+    cursor:pointer;
+    font-size:15px;
+}
+
+button:hover{
+    background:#1e3c72;
+}
+
+.timer{
+    font-weight:bold;
+    color:red;
+    margin-bottom:10px;
+}
+
+.footer{
+    margin-top:15px;
+    font-size:14px;
+    color:#333;
+}
+
+.hidden{display:none;}
+</style>
+</head>
+<body>
+
+<div class="card">
+<div class="timer">الوقت المتبقي: <span id="time">10</span> ثواني</div>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="score"></p>
+<button id="restartBtn" class="hidden">إعادة اللعبة</button>
+<div class="footer">تم صناعة بواسطة كاراس سلامه ✝️</div>
+</div>
+
+<script>
+
+const questions = [
+{question:"من هو أول بابا في الكنيسة الأرثوذكسية؟",answers:["مار مرقس الرسول","البابا شنودة","الأنبا أنطونيوس"],correct:0},
+{question:"كم عدد الأناجيل؟",answers:["3","4","5"],correct:1},
+{question:"من هو مؤسس الرهبنة؟",answers:["الأنبا أنطونيوس","بولس الرسول","يوحنا المعمدان"],correct:0},
+{question:"كم عدد التلاميذ؟",answers:["10","12","14"],correct:1},
+{question:"من كتب سفر الرؤيا؟",answers:["يوحنا","بطرس","متى"],correct:0},
+{question:"أين ولد السيد المسيح؟",answers:["الناصرة","بيت لحم","أورشليم"],correct:1},
+{question:"من هو أول شهيد؟",answers:["اسطفانوس","مار جرجس","مار مرقس"],correct:0},
+{question:"كم عدد الأسرار الكنسية؟",answers:["5","6","7"],correct:2},
+{question:"عيد القيامة يأتي بعد؟",answers:["الصوم الكبير","الميلاد","العنصرة"],correct:0},
+{question:"من شق البحر الأحمر؟",answers:["موسى","إيليا","داود"],correct:0},
+{question:"كم يوم في الصوم الكبير؟",answers:["40","50","55"],correct:2},
+{question:"من أنكر المسيح ثلاث مرات؟",answers:["بطرس","توما","يعقوب"],correct:0},
+{question:"من هو كاروز الديار المصرية؟",answers:["مار مرقس","بولس","لوقا"],correct:0},
+{question:"من بنى الهيكل الأول؟",answers:["داود","سليمان","شاول"],correct:1},
+{question:"من ابتلعه الحوت؟",answers:["يونان","إيليا","حزقيال"],correct:0},
+{question:"كم يوم ظل المسيح صائمًا؟",answers:["30","40","50"],correct:1},
+{question:"من حمل صليب المسيح؟",answers:["سمعان القيرواني","بطرس","يوحنا"],correct:0},
+{question:"عيد الميلاد يوم؟",answers:["7 يناير","25 ديسمبر","1 يناير"],correct:0},
+{question:"من كتب إنجيل لوقا؟",answers:["لوقا الطبيب","متى","مرقس"],correct:0},
+{question:"من هو رئيس الملائكة؟",answers:["ميخائيل","جبرائيل","رافائيل"],correct:0}
+];
+
+let current=0;
+let score=0;
+let timeLeft=10;
+let timer;
+
+const questionEl=document.getElementById("question");
+const answersEl=document.getElementById("answers");
+const scoreEl=document.getElementById("score");
+const restartBtn=document.getElementById("restartBtn");
+const timeEl=document.getElementById("time");
+
+function startTimer(){
+    timeLeft=10;
+    timeEl.textContent=timeLeft;
+    timer=setInterval(()=>{
+        timeLeft--;
+        timeEl.textContent=timeLeft;
+        if(timeLeft<=0){
+            clearInterval(timer);
+            nextQuestion();
+        }
+    },1000);
+}
+
+function loadQuestion(){
+    clearInterval(timer);
+    answersEl.innerHTML="";
+    const q=questions[current];
+    questionEl.textContent=q.question;
+
+    q.answers.forEach((ans,index)=>{
+        const btn=document.createElement("button");
+        btn.textContent=ans;
+        btn.onclick=()=>checkAnswer(index);
+        answersEl.appendChild(btn);
+    });
+
+    startTimer();
+}
+
+function checkAnswer(index){
+    clearInterval(timer);
+    if(index===questions[current].correct){
+        score++;
+    }
+    nextQuestion();
+}
+
+function nextQuestion(){
+    current++;
+    if(current<questions.length){
+        loadQuestion();
+    }else{
+        showResult();
+    }
+}
+
+function showResult(){
+    questionEl.textContent="انتهت اللعبة 🎉";
+    answersEl.innerHTML="";
+    scoreEl.textContent="نتيجتك: "+score+" من "+questions.length;
+    restartBtn.classList.remove("hidden");
+}
+
+restartBtn.onclick=()=>{
+    current=0;
+    score=0;
+    scoreEl.textContent="";
+    restartBtn.classList.add("hidden");
+    loadQuestion();
+};
+
+loadQuestion();
+
+</script>
+</body>
+</html>
